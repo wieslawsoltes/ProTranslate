@@ -24,13 +24,13 @@ public sealed class TranslationDemoViewModel : ObservableObject, IDisposable
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         Strings = new GeneratedTranslationProxy(_host.Translations);
-        CultureChoices =
+        CultureChoices = (CultureChoice[])
         [
             new CultureChoice("en-US", "US", "English / United States"),
             new CultureChoice("pl-PL", "PL", "Polski / Polska"),
             new CultureChoice("ar-SA", "SA", "العربية / السعودية")
         ];
-        RegionChoices =
+        RegionChoices = (RegionChoice[])
         [
             new RegionChoice(null, "Auto from culture"),
             new RegionChoice("US", "United States"),
