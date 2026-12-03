@@ -96,12 +96,17 @@ Invoke-LeakTestProject "tests/ProTranslate.Avalonia.Tests/ProTranslate.Avalonia.
 Invoke-LeakTestProject "tests/ProTranslate.Uno.Tests/ProTranslate.Uno.Tests.csproj" "protranslate-uno-leak-tests"
 
 if ($IsMacOS -and -not $SkipMaui) {
-    Invoke-DotNet @(
-        "build",
-        (Join-Path $repoRoot "src/ProTranslate.Maui/ProTranslate.Maui.csproj"),
-        "-c",
-        $Configuration
-    )
+    # The leak tests load the adapter's plain targets; the platform targets are not needed here.
+    foreach ($framework in @("net10.0", "net11.0")) {
+        Invoke-DotNet @(
+            "build",
+            (Join-Path $repoRoot "src/ProTranslate.Maui/ProTranslate.Maui.csproj"),
+            "-c",
+            $Configuration,
+            "-f",
+            $framework
+        )
+    }
     Invoke-LeakTestProject `
         "tests/ProTranslate.Maui.Tests/ProTranslate.Maui.Tests.csproj" `
         "protranslate-maui-leak-tests" `

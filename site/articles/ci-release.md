@@ -11,6 +11,8 @@ The repository uses GitHub Actions for cross-platform validation, documentation 
 
 `.github/workflows/ci.yml` runs on pushes to `main` and `develop`, pull requests targeting `main`, and manual dispatch.
 
+The CI, leak-test, package-integration and release workflows install both the .NET 10 and .NET 11 SDKs (the docs workflow needs only .NET 10): the portable libraries and their tests target `net10.0` and `net11.0`, and `ProTranslate.Maui` targets both versions for Android, iOS, Mac Catalyst and the plain framework.
+
 The `build-test` job runs on `ubuntu-latest`, `macos-latest`, and `windows-latest`:
 
 ```bash
@@ -27,7 +29,7 @@ The `docs-build` job runs `./build-docs.sh` on Ubuntu.
 
 The `sample-builds` job waits for build/test and docs. It validates the Avalonia sample plus the MAUI adapter and sample restore on macOS, installing the MAUI workload first, and validates WPF, WinUI, the Uno runtime sample, and Uno Translation Studio on Windows. Uno heads use `Uno.Sdk`, `net10.0-desktop`, Skia desktop hosting, and explicit desktop `Program.Main` entry points so the Uno XAML generator owns `InitializeComponent` output consistently instead of depending on Windows App SDK project side effects.
 
-The `pack-packages` job runs on macOS after build/test and sample builds. It installs the MAUI workload, runs `./pack.sh 0.1.0-ci.<run_number>`, and uploads `artifacts/packages` as `nuget-packages`.
+The `pack-packages` job runs on GitHub's `xcode-27` macOS image after build/test and sample builds. It selects the newest Xcode 27 (the `net11.0-ios` and `net11.0-maccatalyst` targets need the iOS 27.2 SDK, and the image defaults to Xcode 27.1), installs the MAUI workload, runs `./pack.sh 0.1.0-ci.<run_number>`, and uploads `artifacts/packages` as `nuget-packages`.
 
 ## NuGet Package Integration Workflow
 
@@ -60,7 +62,7 @@ It uploads `site/.lunet/build/www` as the GitHub Pages artifact and deploys it t
 - `version`: package version, defaulting to `0.1.0-ci.<run_number>` when omitted.
 - `publish_nuget`: whether to publish packages to NuGet from a manual run.
 
-The release job runs on macOS, installs the MAUI workload, resolves the version, runs:
+The release job runs on the `xcode-27` image, selects the newest Xcode 27 like `pack-packages`, installs the MAUI workload, resolves the version, runs:
 
 ```bash
 ./build.sh

@@ -1,6 +1,6 @@
 
 [![Docs](https://img.shields.io/badge/docs-github%20pages-0f766e)](https://wieslawsoltes.github.io/ProTranslate/)
-![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![.NET](https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4)
 ![XAML](https://img.shields.io/badge/XAML-Avalonia%20%7C%20WPF%20%7C%20MAUI%20%7C%20WinUI%20%7C%20Uno-0F172A)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -39,7 +39,7 @@ Translation format tooling targets XLIFF 1.2/2.1 workflows, gettext PO/POT, .NET
 | `ProTranslate.MicrosoftExtensions` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.MicrosoftExtensions.svg)](https://www.nuget.org/packages/ProTranslate.MicrosoftExtensions) | Optional Microsoft.Extensions integration for dependency injection and `IStringLocalizer` provider registration. |
 | `ProTranslate.Avalonia` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.Avalonia.svg)](https://www.nuget.org/packages/ProTranslate.Avalonia) | Avalonia `T`/`Translate` markup extensions, attached culture and flow-direction properties, binding refresh, XML namespace mappings, and DI helper. |
 | `ProTranslate.Wpf` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.Wpf.svg)](https://www.nuget.org/packages/ProTranslate.Wpf) | WPF markup extensions, dependency properties, binding refresh, `XmlLanguage`, `FlowDirection`, and XML namespace mappings. |
-| `ProTranslate.Maui` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.Maui.svg)](https://www.nuget.org/packages/ProTranslate.Maui) | .NET MAUI markup extensions, bindable attached properties, binding refresh, flow-direction integration, and the shared ProTranslate XAML URI. |
+| `ProTranslate.Maui` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.Maui.svg)](https://www.nuget.org/packages/ProTranslate.Maui) | .NET MAUI markup extensions, bindable attached properties, binding refresh, flow-direction integration, and the shared ProTranslate XAML URI. Ships for Android, iOS, Mac Catalyst and plain `net10.0`/`net11.0`. |
 | `ProTranslate.WinUI` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.WinUI.svg)](https://www.nuget.org/packages/ProTranslate.WinUI) | WinUI markup extensions, dependency properties, `x:Bind`-friendly sample usage, and flow-direction integration. |
 | `ProTranslate.Uno` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.Uno.svg)](https://www.nuget.org/packages/ProTranslate.Uno) | Uno adapter aligned with WinUI XAML binding, attached-property conventions, and the shared ProTranslate XAML URI where supported by Uno tooling. |
 | `ProTranslate.SourceGenerator` | [![NuGet](https://img.shields.io/nuget/v/ProTranslate.SourceGenerator.svg)](https://www.nuget.org/packages/ProTranslate.SourceGenerator) | Strongly typed key constants, translation accessor generation, compiled-binding-friendly `ProTranslateStrings`, generated JSON catalog provider code, and provider manifest generation from text and JSON catalog inputs. |
@@ -207,7 +207,7 @@ Each feature should define inputs, outputs, constraints, edge cases, and validat
 
 ## Sample Validation
 
-Local macOS validation covers the portable solution, core tests, Avalonia adapter tests, docs build, Avalonia sample build, and MAUI Mac Catalyst sample build when MAUI workloads are installed. CI builds the MAUI adapter and restores the MAUI sample project; full MAUI app packaging stays in local/platform validation because hosted runner MacCatalyst SDK detection is toolchain-sensitive.
+Local macOS validation covers the portable solution, core tests, Avalonia adapter tests, docs build, Avalonia sample build, and MAUI Mac Catalyst sample build when MAUI workloads are installed. CI builds the MAUI adapter for Mac Catalyst, packs it for every target (net10 and net11, Android, iOS, Mac Catalyst, plain), and restores the MAUI sample project; full MAUI app packaging stays in local/platform validation because hosted runner MacCatalyst SDK detection is toolchain-sensitive.
 
 Windows CI validates WPF, WinUI, Uno sample, and Uno Translation Studio builds. The Uno projects use `Uno.Sdk` desktop heads so their XAML and `x:Bind` paths also build on non-Windows developer machines.
 

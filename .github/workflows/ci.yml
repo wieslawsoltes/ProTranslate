@@ -15,7 +15,10 @@ permissions:
   contents: read
 
 env:
-  DOTNET_VERSION: '10.0.x'
+  # Both SDKs: the libraries target net10.0 and net11.0.
+  DOTNET_VERSION: |
+    10.0.x
+    11.0.x
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -85,7 +88,7 @@ jobs:
             script: |
               dotnet workload install maui
               dotnet build samples/ProTranslate.Avalonia.Sample/ProTranslate.Avalonia.Sample.csproj -c Release -p:ContinuousIntegrationBuild=true
-              dotnet build src/ProTranslate.Maui/ProTranslate.Maui.csproj -c Release -p:ContinuousIntegrationBuild=true
+              dotnet build src/ProTranslate.Maui/ProTranslate.Maui.csproj -c Release -f net10.0-maccatalyst -p:ContinuousIntegrationBuild=true
               dotnet restore samples/ProTranslate.Maui.Sample/ProTranslate.Maui.Sample.csproj
           - name: Windows WPF, WinUI, Uno, and Translation Studio samples
             os: windows-latest
@@ -108,7 +111,7 @@ jobs:
 
   pack-packages:
     name: Pack Packages
-    runs-on: macos-latest
+    runs-on: xcode-27
     needs: [build-test, sample-builds]
     steps:
       - uses: actions/checkout@v4
@@ -116,6 +119,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # The net11 iOS/Mac Catalyst targets need the iOS 27.2 SDK; the xcode-27 image defaults to Xcode 27.1, so pick the newest non-beta 27.x.
+      - name: Select Xcode 27
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -n 1)"
 
       - name: Install MAUI workload
         run: dotnet workload install maui
