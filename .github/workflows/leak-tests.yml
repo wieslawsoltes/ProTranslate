@@ -15,7 +15,10 @@ permissions:
   contents: read
 
 env:
-  DOTNET_VERSION: '10.0.x'
+  # Both SDKs: the libraries target net10.0 and net11.0.
+  DOTNET_VERSION: |
+    10.0.x
+    11.0.x
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 

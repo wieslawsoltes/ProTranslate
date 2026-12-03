@@ -45,7 +45,10 @@ permissions:
   contents: read
 
 env:
-  DOTNET_VERSION: '10.0.x'
+  # Both SDKs: the libraries target net10.0 and net11.0.
+  DOTNET_VERSION: |
+    10.0.x
+    11.0.x
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   PACKAGE_VERSION: 0.1.0-integration.${{ github.run_number }}
@@ -53,13 +56,17 @@ env:
 jobs:
   pack:
     name: Pack NuGet Packages
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # The net11 iOS/Mac Catalyst targets need the iOS 27.2 SDK; the xcode-27 image defaults to Xcode 27.1, so pick the newest non-beta 27.x.
+      - name: Select Xcode 27
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -n 1)"
 
       - name: Install MAUI workload
         run: dotnet workload install maui
@@ -371,12 +378,16 @@ jobs:
 
   maui:
     name: MAUI Package Consumer
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: pack
     steps:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # The net11 iOS/Mac Catalyst targets need the iOS 27.2 SDK; the xcode-27 image defaults to Xcode 27.1, so pick the newest non-beta 27.x.
+      - name: Select Xcode 27
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -vi beta | sort -V | tail -n 1)"
 
       - name: Install MAUI workload
         run: dotnet workload install maui
@@ -411,12 +422,15 @@ jobs:
           EOF
 
           mkdir MauiConsumer
+          # Mac Catalyst consumes the net10 build; Android and iOS consume the net11 builds.
           cat > MauiConsumer/MauiConsumer.csproj <<EOF
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
-              <TargetFramework>net10.0-maccatalyst</TargetFramework>
+              <TargetFrameworks>net10.0-maccatalyst;net11.0-android;net11.0-ios</TargetFrameworks>
               <UseMaui>true</UseMaui>
-              <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+              <SupportedOSPlatformVersion Condition="\$([MSBuild]::GetTargetPlatformIdentifier('\$(TargetFramework)')) == 'maccatalyst'">26.0</SupportedOSPlatformVersion>
+              <SupportedOSPlatformVersion Condition="\$([MSBuild]::GetTargetPlatformIdentifier('\$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+              <SupportedOSPlatformVersion Condition="\$([MSBuild]::GetTargetPlatformIdentifier('\$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
               <SkipValidateMauiImplicitPackageReferences>true</SkipValidateMauiImplicitPackageReferences>
               <Nullable>enable</Nullable>
               <ImplicitUsings>enable</ImplicitUsings>

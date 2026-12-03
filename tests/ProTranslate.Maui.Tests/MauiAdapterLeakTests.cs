@@ -207,6 +207,9 @@ public sealed class MauiAdapterLeakTests
     private static Type GetRequiredType(Assembly adapter, string typeName) =>
         adapter.GetType(typeName, throwOnError: true)!;
 
+    // Loads the adapter's plain target for this test run's runtime (net10.0 or net11.0), built against the same
+    // Microsoft.Maui.Controls as the test. It is loaded from disk because referencing the project would make every
+    // OS that builds the test solution need the MAUI workload.
     private static Assembly? TryLoadMauiAdapter()
     {
         string assemblyPath = Path.Combine(
@@ -215,7 +218,7 @@ public sealed class MauiAdapterLeakTests
             "ProTranslate.Maui",
             "bin",
             "Release",
-            "net10.0-maccatalyst",
+            $"net{Environment.Version.Major}.0",
             "ProTranslate.Maui.dll");
 
         if (!File.Exists(assemblyPath))
